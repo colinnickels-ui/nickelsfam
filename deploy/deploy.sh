@@ -30,7 +30,10 @@ mv "$STAGE" /var/www/nickelsfam-web
 chown -R www-data:www-data /var/www/nickelsfam-web
 chmod -R a+rX /var/www/nickelsfam-web
 
-# Install the nginx site config (written by this script, see deploy/nginx-nickelsfam.conf)
+# Install the nginx site config (written by this script, see deploy/nginx-nickelsfam.conf).
+# If a certbot certificate already exists, certbot has rewritten this file to add
+# TLS — do not overwrite it, or HTTPS is lost.
+if [ ! -f /etc/letsencrypt/live/nickelsfam.com/fullchain.pem ]; then
 cat > /etc/nginx/sites-available/nickelsfam <<'EOF'
 server {
     listen 80;
@@ -54,6 +57,7 @@ server {
     }
 }
 EOF
+fi
 ln -sf /etc/nginx/sites-available/nickelsfam /etc/nginx/sites-enabled/nickelsfam
 # Remove the default site if present
 rm -f /etc/nginx/sites-enabled/default
