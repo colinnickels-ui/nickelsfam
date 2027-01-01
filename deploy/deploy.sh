@@ -13,7 +13,7 @@ DOMAIN="nickelsfam.com"
 apt-get update
 apt-get install -y nginx git rsync certbot python3-certbot-nginx
 
-# Clone or update the site (excludes .git, CNAME, .nojekyll from the web root)
+# Clone or update the site (excludes .git, CNAME, .nojekyll, deploy/, README.md from the web root)
 if [ -d "$WEB_ROOT/.git" ]; then
   git -C "$WEB_ROOT" pull --ff-only
 else
@@ -23,7 +23,7 @@ fi
 
 # Stage a clean web root (no CNAME/.nojekyll exposed)
 STAGE="$(mktemp -d)"
-rsync -a --exclude='.git' --exclude='CNAME' --exclude='.nojekyll' --exclude='deploy' --exclude='MIGRATION.md' \
+rsync -a --exclude='.git' --exclude='CNAME' --exclude='.nojekyll' --exclude='deploy' --exclude='README.md' \
   "$WEB_ROOT/" "$STAGE/"
 rm -rf /var/www/nickelsfam-web
 mv "$STAGE" /var/www/nickelsfam-web
@@ -71,10 +71,7 @@ curl -s -I http://127.0.0.1/ | head -n 5
 
 cat <<'EOF'
 
-Next, once http://107.174.34.152/ works from outside:
-  1. Issue TLS (after DNS is pointed here — see MIGRATION.md):
-       certbot --nginx -d nickelsfam.com -d www.nickelsfam.com --redirect
-  2. Then switch DNS in GoDaddy (apex A + www A -> 107.174.34.152).
-  3. Re-run this script after each git push, or pull manually:
-       git -C /var/www/nickelsfam pull && rsync ... (see MIGRATION.md)
+Verify: curl -s -I https://nickelsfam.com/   (expect 200; HTTP by bare IP is 404)
+DNS already points here (apex + www A -> 107.174.34.152) and TLS is issued
+via certbot -- see README.md. Re-run this script after each git push.
 EOF
