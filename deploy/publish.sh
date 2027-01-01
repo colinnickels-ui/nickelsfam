@@ -8,7 +8,6 @@ set -euo pipefail
 
 VPS_HOST="${VPS_HOST:-root@107.174.34.152}"
 BRANCH="${BRANCH:-main}"
-DEPLOY_URL="https://raw.githubusercontent.com/colinnickels-ui/nickelsfam/main/deploy/deploy.sh"
 
 cd "$(dirname "$0")/.."
 
@@ -22,7 +21,10 @@ echo "Pushing $BRANCH to GitHub..."
 git push origin "$BRANCH"
 
 echo "Deploying on $VPS_HOST..."
-ssh "$VPS_HOST" "curl -fsSL $DEPLOY_URL | bash"
+# Run deploy.sh from the VPS's own git clone (not raw.githubusercontent.com,
+# which can serve a stale cached copy right after a push). deploy.sh pulls
+# itself, so this is still idempotent.
+ssh "$VPS_HOST" 'if [ -d /var/www/nickelsfam/.git ]; then bash /var/www/nickelsfam/deploy/deploy.sh; else curl -fsSL https://raw.githubusercontent.com/colinnickels-ui/nickelsfam/main/deploy/deploy.sh | bash; fi'
 
 echo "Verifying https://nickelsfam.com/ ..."
 status="$(curl -s -o /dev/null -w '%{http_code}' https://nickelsfam.com/)"
