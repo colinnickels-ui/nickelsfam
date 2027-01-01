@@ -23,7 +23,7 @@ fi
 
 # Stage a clean web root (no CNAME/.nojekyll exposed)
 STAGE="$(mktemp -d)"
-rsync -a --exclude='.git' --exclude='CNAME' --exclude='.nojekyll' --exclude='deploy' \
+rsync -a --exclude='.git' --exclude='CNAME' --exclude='.nojekyll' --exclude='deploy' --exclude='MIGRATION.md' \
   "$WEB_ROOT/" "$STAGE/"
 rm -rf /var/www/nickelsfam-web
 mv "$STAGE" /var/www/nickelsfam-web
