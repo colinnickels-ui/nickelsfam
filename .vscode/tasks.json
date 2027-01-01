@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Commit & Publish (VPS local, no GitHub)",
+      "label": "Commit & Publish (root only, VPS local, no GitHub)",
       "type": "shell",
       "command": "git add -A && git commit -m \"Manual: edit via Remote-SSH\" && bash deploy/local-publish.sh",
       "options": { "cwd": "${workspaceFolder}" },

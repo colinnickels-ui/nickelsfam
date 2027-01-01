@@ -10,17 +10,21 @@ no manual commit, no deploy step, no GitHub.
 1. Install VS Code (already have it) and the **Remote – SSH**
    extension (`ms-vscode-remote.remote-ssh`). VS Code will install
    its server on the VPS on first connect.
-2. Create an SSH key and add it to the VPS once:
+2. Create an SSH key, then add it to the non-root `editor` user
+   (created by `deploy/create-editor.sh` on the VPS — no root
+   permissions, no password login, key-only):
 
    ```bash
    ssh-keygen -t ed25519 -C "mac"   # Enter through prompts, no passphrase
-   ssh-copy-id root@107.174.34.152   # or Colin adds ~/.ssh/id_ed25519.pub
-   ssh root@107.174.34.152 "hostname"   # should print vps165989-rnr
+   # Colin adds her public key via root (she has no root login):
+   ssh root@107.174.34.152 "cat >> /home/editor/.ssh/authorized_keys" < ~/.ssh/id_ed25519.pub
+   ssh editor@107.174.34.152 "hostname"   # should print vps165989-rnr, no password prompt
    ```
 
-3. In VS Code: **Remote Explorer → Connect to Host → `root@107.174.34.152`**
+3. In VS Code: **Remote Explorer → Connect to Host → `editor@107.174.34.152`**
    (or add a `Host vps` alias in `~/.ssh/config`), then open the
-   folder `/var/www/nickelsfam`.
+   folder `/var/www/nickelsfam`. She can edit site files only —
+   `.git`, `deploy/` and the web root stay root-owned.
 
 Colin runs the VPS-side setup once (after a `git pull`):
 
